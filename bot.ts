@@ -1,3 +1,4 @@
+import { createServer } from "node:http";
 import { Bot, InlineKeyboard } from "grammy";
 import { DatabaseSync } from "node:sqlite";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
@@ -207,6 +208,11 @@ if (calendars.length && ADMIN_ID) {
   checkPlatform();
   setInterval(checkPlatform, 5 * 60_000);
 }
+
+// Render's free web service needs an open port, and an outside pinger keeps it awake.
+createServer((_req, res) => res.end("ok")).listen(
+  Number(process.env.PORT) || 3000,
+);
 
 bot.catch((err) => console.error(err.error));
 bot.start({ onStart: (me) => console.log(`@${me.username} is running`) });
